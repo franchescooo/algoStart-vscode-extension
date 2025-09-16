@@ -1,26 +1,64 @@
-// The module 'vscode' contains the VS Code extensibility API
-// Import the module and reference it with the alias vscode in your code below
 import * as vscode from 'vscode';
+import * as fs from 'fs';
+import * as path from 'path';
 
-// This method is called when your extension is activated
-// Your extension is activated the very first time the command is executed
 export function activate(context: vscode.ExtensionContext) {
+	// Функция запускаемая при активации(включении) расширения
+	
+  let disposable = vscode.commands.registerCommand('algostart.to', async (args) => {
+    /* 
+			Регистрируемая команда "to"
+			Принимает один аргумент {letter} — буква латинского алфавита
+			и создаёт в текущем рабочем пространстве
+			все файлы начиная с a.cpp до {letter}.cpp
+		*/
 
-	// Use the console to output diagnostic information (console.log) and errors (console.error)
-	// This line of code will only be executed once when your extension is activated
-	console.log('Congratulations, your extension "algostart" is now active!');
 
-	// The command has been defined in the package.json file
-	// Now provide the implementation of the command with registerCommand
-	// The commandId parameter must match the command field in package.json
-	const disposable = vscode.commands.registerCommand('algostart.helloWorld', () => {
-		// The code you place here will be executed every time your command is executed
-		// Display a message box to the user
-		vscode.window.showInformationMessage('Hello World from algoStart!');
-	});
+		let userLetter = 'e';
 
-	context.subscriptions.push(disposable);
+		if (args) {
+			userLetter = args[0];
+		} else {
+			const result = await vscode.window.showInputBox({
+				prompt: "Введите латинскую букву названия последней задачи, чтобы создать файлы .cpp для всех задач",
+				placeHolder: ""
+			});
+			if (result) userLetter = result;
+		}
+
+		if (!userLetter || !/^[a-zA-Z]$/i.test(userLetter)) {
+			vscode.window.showErrorMessage('Введите одну букву латинского алфавита. (прим. algostart.to d)');
+			return;
+		}
+
+
+    const workspaceFolders = vscode.workspace.workspaceFolders;
+    if (!workspaceFolders) {
+      vscode.window.showErrorMessage('Не открыта рабочая папка');
+      return;
+    }
+
+    const workspacePath = workspaceFolders[0].uri.fsPath;
+
+
+		const startLetter = 'a'.charCodeAt(0);
+		const lastLetter = userLetter.toLowerCase().charCodeAt(0);
+
+		for (let i = startLetter; i <= lastLetter; ++i) {
+			const currentLetter = String.fromCharCode(i);
+			const fileName = `${currentLetter}.cpp`
+			const filePath = path.join(workspacePath, fileName);
+
+			fs.writeFile(filePath, '', (err) => {
+				if (err) {
+					vscode.window.showErrorMessage(`Ошибка при создании файла ${err.message}`);
+					return;
+				}
+			});
+		}
+  });
+
+  context.subscriptions.push(disposable);
 }
 
-// This method is called when your extension is deactivated
 export function deactivate() {}

@@ -14,8 +14,8 @@
   "contributes": {
     "commands": [
       {
-        "command": "algostart.helloWorld",
-        "title": "Hello World"
+        "command": "algostart.to",
+        "title": "algostart"
       }
     ]
   },
